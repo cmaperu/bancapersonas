@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <header class="navbar">
     <div class="navbar-brand">
         <svg viewBox="0 0 40 40" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -13,10 +14,20 @@
     </div>
 
     <nav class="navbar-menu">
+
+        <%-- Inicio --%>
         <a href="${pageContext.request.contextPath}/home"
-           class="nav-link ${pageContext.request.servletPath.contains('/home') ? 'active' : ''}">
+           class="nav-link ${fn:contains(pageContext.request.servletPath, '/home') ? 'active' : ''}">
             🏠 Inicio
         </a>
+
+        <%-- Consulta de Saldos --%>
+        <a href="${pageContext.request.contextPath}/consulta/saldos"
+           class="nav-link ${fn:contains(pageContext.request.servletPath, '/consulta') ? 'active' : ''}">
+            💰 Consulta de Saldos
+        </a>
+
+        <%-- Transferencias --%>
         <div class="nav-dropdown">
             <button class="nav-link dropdown-toggle">💸 Transferencias ▾</button>
             <div class="dropdown-menu">
@@ -31,12 +42,13 @@
                 </a>
             </div>
         </div>
+
     </nav>
 
     <div class="navbar-user">
         <div class="user-info">
             <span class="user-avatar">
-                ${usuario.nombres.substring(0,1)}${usuario.apellidos.substring(0,1)}
+                ${fn:substring(usuario.nombres, 0, 1)}${fn:substring(usuario.apellidos, 0, 1)}
             </span>
             <span class="user-name">${usuario.nombres} ${usuario.apellidos}</span>
         </div>
@@ -44,15 +56,17 @@
             Salir
         </a>
     </div>
-</nav>
+</header>
+
 <script>
-// Dropdown menú
 document.querySelector('.dropdown-toggle').addEventListener('click', function() {
     this.closest('.nav-dropdown').classList.toggle('open');
 });
 document.addEventListener('click', function(e) {
     if (!e.target.closest('.nav-dropdown')) {
-        document.querySelectorAll('.nav-dropdown').forEach(function(d){ d.classList.remove('open'); });
+        document.querySelectorAll('.nav-dropdown').forEach(function(d){
+            d.classList.remove('open');
+        });
     }
 });
 </script>
