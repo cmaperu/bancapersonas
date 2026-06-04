@@ -31,6 +31,9 @@
                 <a href="${pageContext.request.contextPath}/consulta/saldos-filtrado" class="dropdown-item">
                     🔍 Consulta filtrada
                 </a>
+                <a href="${pageContext.request.contextPath}/consulta/saldos-avanzado" class="dropdown-item">
+                    ⚙️ Consulta avanzada
+                </a>
             </div>
         </div>
 

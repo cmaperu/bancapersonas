@@ -7,6 +7,7 @@ import org.apache.logging.log4j.Logger;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -71,6 +72,66 @@ public class CuentaDAO {
             }
         }
         return null;
+    }
+
+    public List<Cuenta> findByFiltros(Connection conn, Long usuarioId,
+            String tipo, String moneda, String estado,
+            BigDecimal saldoMin, BigDecimal saldoMax,
+            Date fechaDesde, Date fechaHasta,
+            String ordenarPor, String direccion) throws SQLException {
+
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
+        sql.append("WHERE c.usuario_id = ? ");
+        List<Object> params = new ArrayList<Object>();
+        params.add(usuarioId);
+
+        if (tipo != null && !tipo.isEmpty() && !"TODAS".equals(tipo)) {
+            sql.append("AND c.tipo_cuenta = ? ");
+            params.add(tipo);
+        }
+        if (moneda != null && !moneda.isEmpty() && !"TODAS".equals(moneda)) {
+            sql.append("AND c.moneda = ? ");
+            params.add(moneda);
+        }
+        if (estado != null && !estado.isEmpty() && !"TODAS".equals(estado)) {
+            sql.append("AND c.estado = ? ");
+            params.add(estado);
+        }
+        if (saldoMin != null) {
+            sql.append("AND c.saldo_disponible >= ? ");
+            params.add(saldoMin);
+        }
+        if (saldoMax != null) {
+            sql.append("AND c.saldo_disponible <= ? ");
+            params.add(saldoMax);
+        }
+        if (fechaDesde != null) {
+            sql.append("AND c.fecha_apertura >= ? ");
+            params.add(new Timestamp(fechaDesde.getTime()));
+        }
+        if (fechaHasta != null) {
+            sql.append("AND c.fecha_apertura <= ? ");
+            params.add(new Timestamp(fechaHasta.getTime()));
+        }
+
+        // Whitelist to prevent SQL injection
+        List<String> camposPermitidos = Arrays.asList(
+            "numero_cuenta", "tipo_cuenta", "moneda", "saldo_disponible", "saldo", "fecha_apertura"
+        );
+        String campo = camposPermitidos.contains(ordenarPor) ? ordenarPor : "tipo_cuenta";
+        String dir = "DESC".equals(direccion) ? "DESC" : "ASC";
+        sql.append("ORDER BY c.").append(campo).append(" ").append(dir);
+
+        List<Cuenta> lista = new ArrayList<Cuenta>();
+        try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(map(rs));
+            }
+        }
+        return lista;
     }
 
     public void actualizarSaldo(Connection conn, Long id,

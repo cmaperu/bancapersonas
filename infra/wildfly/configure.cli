@@ -1,0 +1,24 @@
+# Configuración offline de WildFly 10.1 vía CLI embebido.
+# Se ejecuta durante el build de la imagen Docker (jboss-cli.sh --file).
+# Modifica standalone.xml en disco sin levantar puertos de red.
+
+embed-server --std-out=echo --server-config=standalone.xml
+
+# ── Driver MySQL ─────────────────────────────────────────────────────────────
+/subsystem=datasources/jdbc-driver=mysql:add(driver-name=mysql,driver-module-name=com.mysql,driver-class-name=com.mysql.jdbc.Driver)
+
+# ── DataSource BancaDS ───────────────────────────────────────────────────────
+# El hostname "mysql" es el nombre del servicio en Docker Compose.
+/subsystem=datasources/data-source=BancaDS:add(\
+    jndi-name="java:jboss/datasources/BancaDS",\
+    driver-name=mysql,\
+    connection-url="jdbc:mysql://mysql:3306/banca_db?useSSL=false&useUnicode=true&characterEncoding=UTF-8",\
+    user-name=banca_user,\
+    password=banca_pass123,\
+    min-pool-size=5,\
+    max-pool-size=20,\
+    valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLValidConnectionChecker,\
+    exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLExceptionSorter\
+)
+
+stop-embedded-server

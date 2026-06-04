@@ -1,0 +1,76 @@
+version: '3.8'
+
+# ============================================================
+#  Banco Nacional — Docker Compose
+#
+#  Pasos previos:
+#    1. cd ..  (raíz del proyecto)
+#    2. mvn clean package -q
+#    3. cd infra && docker compose up --build
+#
+#  Accesos:
+#    Aplicación  →  http://localhost:8080/banca
+#    WildFly mgmt→  http://localhost:9990   (admin / Admin#1234)
+#    MySQL       →  localhost:3306          (banca_user / banca_pass123)
+# ============================================================
+
+services:
+
+  # ── MySQL 5.7 ──────────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:5.7
+    container_name: banca-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass_123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 01: DDL + datos de prueba (script original del proyecto)
+      - ../scripts/banca_db_mysql57.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # 02: Grant remoto para conexiones entre contenedores Docker
+      - ./mysql/02-remote-access.sql:/docker-entrypoint-initdb.d/02-remote-access.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      # Verifica que banca_user tenga acceso TCP (no socket) a banca_db
+      # -h127.0.0.1 fuerza TCP y comprueba que el grant '%' esté activo.
+      test:
+        - "CMD-SHELL"
+        - "mysql -ubanca_user -h127.0.0.1 -pbanca_pass123 banca_db -e 'SELECT 1' 2>/dev/null"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    networks:
+      - banca-net
+
+  # ── WildFly 10.1 ───────────────────────────────────────────────────────────
+  wildfly:
+    build:
+      # El contexto es la raíz del proyecto para que el Dockerfile
+      # pueda copiar scripts/, infra/ y banca-ear/target/
+      context: ..
+      dockerfile: infra/wildfly/Dockerfile
+    container_name: banca-wildfly
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"   # HTTP / aplicación
+      - "9990:9990"   # Consola de administración WildFly
+    networks:
+      - banca-net
+
+# ── Volúmenes ──────────────────────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local
+
+# ── Red interna ────────────────────────────────────────────────────────────
+networks:
+  banca-net:
+    driver: bridge

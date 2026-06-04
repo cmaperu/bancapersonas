@@ -59,6 +59,18 @@
     <section class="section">
         <h2 class="section-title">Accesos Rápidos</h2>
         <div class="quick-actions">
+            <a href="${pageContext.request.contextPath}/consulta/saldos" class="quick-action-btn">
+                <span class="qa-icon">📊</span>
+                <span class="qa-label">Ver saldos</span>
+            </a>
+            <a href="${pageContext.request.contextPath}/consulta/saldos-filtrado" class="quick-action-btn">
+                <span class="qa-icon">🔍</span>
+                <span class="qa-label">Saldos filtrados</span>
+            </a>
+            <a href="${pageContext.request.contextPath}/consulta/saldos-avanzado" class="quick-action-btn">
+                <span class="qa-icon">⚙️</span>
+                <span class="qa-label">Consulta avanzada</span>
+            </a>
             <a href="${pageContext.request.contextPath}/transferencia/propia" class="quick-action-btn">
                 <span class="qa-icon">🔄</span>
                 <span class="qa-label">Entre mis cuentas</span>

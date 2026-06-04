@@ -1,0 +1,26 @@
+# Excluye archivos innecesarios del contexto de build Docker.
+# El contexto es la raíz del proyecto (referenciado desde infra/docker-compose.yml).
+
+.git
+**/.gitignore
+**/.classpath
+**/.project
+**/.settings
+
+# Artefactos de compilación intermedios (solo se necesita el EAR final)
+banca-ejb/target/
+banca-web/target/
+banca-ear/target/banca-nacional/
+banca-ear/target/maven-archiver/
+banca-ear/target/maven-status/
+**/target/classes/
+**/target/generated-sources/
+**/target/test-classes/
+
+# Documentación
+*.md
+*.pdf
+
+# IDEs
+*.iml
+.idea/
