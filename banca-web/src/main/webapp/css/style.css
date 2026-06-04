@@ -260,8 +260,41 @@ a:hover { text-decoration: underline; }
 }
 .badge-success { background: var(--success-bg); color: var(--success); }
 .badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-primary { background: #dbeafe; color: #1e40af; }
+.badge-info { background: #e0e7ff; color: #4338ca; }
 .badge-danger { background: var(--error-bg); color: var(--error); }
 
+
+/* =============================================
+   FILTER COMPONENTS
+   ============================================= */
+.filter-container {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+}
+
+.form-select {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,58,107,0.12);
+}
+
+.form-select:hover {
+    border-color: var(--primary-light);
+}
 /* =============================================
    FORMS
    ============================================= */

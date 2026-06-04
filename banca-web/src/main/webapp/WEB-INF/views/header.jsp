@@ -22,10 +22,17 @@
         </a>
 
         <%-- Consulta de Saldos --%>
-        <a href="${pageContext.request.contextPath}/consulta/saldos"
-           class="nav-link ${fn:contains(pageContext.request.servletPath, '/consulta') ? 'active' : ''}">
-            💰 Consulta de Saldos
-        </a>
+        <div class="nav-dropdown">
+            <button class="nav-link dropdown-toggle">💰 Consulta de Saldos ▾</button>
+            <div class="dropdown-menu">
+                <a href="${pageContext.request.contextPath}/consulta/saldos" class="dropdown-item">
+                    📊 Ver todas las cuentas
+                </a>
+                <a href="${pageContext.request.contextPath}/consulta/saldos-filtrado" class="dropdown-item">
+                    🔍 Consulta filtrada
+                </a>
+            </div>
+        </div>
 
         <%-- Transferencias --%>
         <div class="nav-dropdown">
@@ -59,9 +66,14 @@
 </header>
 
 <script>
-document.querySelector('.dropdown-toggle').addEventListener('click', function() {
-    this.closest('.nav-dropdown').classList.toggle('open');
+// Handle all dropdown toggles
+document.querySelectorAll('.dropdown-toggle').forEach(function(toggle) {
+    toggle.addEventListener('click', function() {
+        this.closest('.nav-dropdown').classList.toggle('open');
+    });
 });
+
+// Close dropdowns when clicking outside
 document.addEventListener('click', function(e) {
     if (!e.target.closest('.nav-dropdown')) {
         document.querySelectorAll('.nav-dropdown').forEach(function(d){

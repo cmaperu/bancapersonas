@@ -37,6 +37,21 @@ public class CuentaDAO {
         return lista;
     }
 
+    public List<Cuenta> findByUsuarioAndTipo(Connection conn, Long usuarioId, String tipoCuenta) throws SQLException {
+        String sql = SELECT_BASE +
+                     "WHERE c.usuario_id = ? AND c.estado = 'ACTIVA' AND c.tipo_cuenta = ? " +
+                     "ORDER BY c.moneda";
+        List<Cuenta> lista = new ArrayList<Cuenta>();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, usuarioId);
+            ps.setString(2, tipoCuenta);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lista.add(map(rs));
+            }
+        }
+        return lista;
+    }
+
     public Cuenta findById(Connection conn, Long id) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(SELECT_BASE + "WHERE c.id = ?")) {
             ps.setLong(1, id);

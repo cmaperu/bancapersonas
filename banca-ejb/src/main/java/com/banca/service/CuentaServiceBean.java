@@ -35,6 +35,16 @@ public class CuentaServiceBean implements CuentaServiceLocal {
     }
 
     @Override
+    public List<Cuenta> obtenerCuentasUsuarioPorTipo(Long usuarioId, String tipoCuenta) {
+        try (Connection conn = dataSource.getConnection()) {
+            return new CuentaDAO().findByUsuarioAndTipo(conn, usuarioId, tipoCuenta);
+        } catch (SQLException e) {
+            logger.error("Error obteniendo cuentas usuario {} tipo {}", usuarioId, tipoCuenta, e);
+            return new ArrayList<Cuenta>();
+        }
+    }
+
+    @Override
     public Cuenta obtenerCuentaPorNumero(String numeroCuenta) {
         try (Connection conn = dataSource.getConnection()) {
             return new CuentaDAO().findByNumeroCuenta(conn, numeroCuenta);
